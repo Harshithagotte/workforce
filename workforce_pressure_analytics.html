@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workforce Pressure Analytics Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; background: #f0f2f5; color: #1f2328; font-size: 14px; line-height: 1.6; }
+
+  /* ── Header ── */
+  .header { background: #1e2761; color: #fff; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+  .header p  { font-size: 13px; color: #b0b8d4; margin-top: 2px; }
+  .header-badge { background: rgba(255,255,255,0.12); border-radius: 20px; padding: 6px 16px; font-size: 12px; white-space: nowrap; }
+
+  /* ── Layout ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+  .section-title { font-size: 15px; font-weight: 700; color: #1e2761; margin: 28px 0 14px; border-left: 4px solid #3b82d4; padding-left: 10px; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 6px; }
+  .kpi-card { background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; padding: 18px 20px; }
+  .kpi-card .label { font-size: 12px; color: #57606a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-card .value { font-size: 28px; font-weight: 700; margin: 6px 0 2px; }
+  .kpi-card .sub   { font-size: 12px; color: #57606a; }
+  .kpi-card.red   .value { color: #d73a49; }
+  .kpi-card.orange .value { color: #e36209; }
+  .kpi-card.green  .value { color: #22863a; }
+  .kpi-card.blue   .value { color: #3b82d4; }
+
+  /* ── Chart Grid ── */
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .chart-box { background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; padding: 16px 18px; }
+  .chart-box h3  { font-size: 13px; font-weight: 700; color: #1e2761; margin-bottom: 10px; }
+  .chart-box .chart { width: 100%; }
+
+  /* ── Table ── */
+  .table-box { background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; overflow: hidden; margin-bottom: 6px; }
+  .table-box table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .table-box th { background: #1e2761; color: #fff; padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; letter-spacing: 0.3px; }
+  .table-box td { padding: 9px 12px; border-bottom: 1px solid #f0f2f5; }
+  .table-box tr:last-child td { border-bottom: none; }
+  .table-box tr:hover td { background: #f7f8fa; }
+  .badge { display: inline-block; border-radius: 12px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
+  .badge-high   { background: #ffeef0; color: #d73a49; }
+  .badge-medium { background: #fff8e1; color: #b08800; }
+  .badge-low    { background: #e6f4ea; color: #22863a; }
+
+  /* ── Trend Bar ── */
+  .trend-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .trend-bar { height: 8px; border-radius: 4px; flex-shrink: 0; }
+
+  /* ── Footer ── */
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #57606a; border-top: 1px solid #e5e7eb; margin-top: 20px; background: #fff; }
+
+  @media (max-width: 700px) {
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div>
+    <h1>Workforce Pressure Analytics Dashboard</h1>
+    <p>Jan 2024 – Dec 2025 &nbsp;·&nbsp; 5 Departments &nbsp;·&nbsp; 120 monthly observations</p>
+  </div>
+  <div class="header-badge">📊 Pressure Index Tracking</div>
+</div>
+
+<div class="container">
+
+  <!-- ══ KPI STRIP ══ -->
+  <div class="section-title">Key Performance Indicators (Latest Month — Dec 2025)</div>
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="label">Peak Pressure Index</div>
+      <div class="value">83.4</div>
+      <div class="sub">Operations · Dec 2025</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="label">Avg Weekly Hours</div>
+      <div class="value">50.3</div>
+      <div class="sub">Avg across depts (Dec 2025)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="label">Max Attrition</div>
+      <div class="value">2.1%</div>
+      <div class="sub">Operations · Dec 2025</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="label">Min Engagement</div>
+      <div class="value">57.9</div>
+      <div class="sub">Operations · Dec 2025</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="label">Depts at HIGH</div>
+      <div class="value">4 / 5</div>
+      <div class="sub">Dec 2025 snapshot</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="label">Lowest Pressure</div>
+      <div class="value">24.4</div>
+      <div class="sub">HR · Jan 2024</div>
+    </div>
+  </div>
+
+  <!-- ══ PRESSURE INDEX TREND ══ -->
+  <div class="section-title">Pressure Index Trend — All Departments (Jan 2024–Dec 2025)</div>
+  <div class="chart-box">
+    <h3>Monthly Pressure Index by Department</h3>
+    <div class="chart" id="chart-trend" style="height:340px"></div>
+  </div>
+
+  <!-- ══ 2-col: Pressure Level Distribution + Dept Avg ══ -->
+  <div class="section-title">Pressure Distribution & Department Averages</div>
+  <div class="chart-grid-2">
+    <div class="chart-box">
+      <h3>Pressure Level Distribution (All Records)</h3>
+      <div class="chart" id="chart-pie" style="height:280px"></div>
+    </div>
+    <div class="chart-box">
+      <h3>Average Pressure Index by Department (Full Period)</h3>
+      <div class="chart" id="chart-dept-avg" style="height:280px"></div>
+    </div>
+  </div>
+
+  <!-- ══ 2-col: Avg Weekly Hours + Engagement ══ -->
+  <div class="section-title">Weekly Hours & Engagement Score Trends</div>
+  <div class="chart-grid-2">
+    <div class="chart-box">
+      <h3>Average Weekly Hours — Operations vs IT Support</h3>
+      <div class="chart" id="chart-hours" style="height:270px"></div>
+    </div>
+    <div class="chart-box">
+      <h3>Engagement Score Decline — All Departments</h3>
+      <div class="chart" id="chart-engagement" style="height:270px"></div>
+    </div>
+  </div>
+
+  <!-- ══ 3-col: OT, Absenteeism, Attrition ══ -->
+  <div class="section-title">Overtime, Absenteeism & Attrition Trends</div>
+  <div class="chart-grid-3">
+    <div class="chart-box">
+      <h3>Overtime Hrs/Emp — Operations</h3>
+      <div class="chart" id="chart-ot" style="height:230px"></div>
+    </div>
+    <div class="chart-box">
+      <h3>Absenteeism % — All Depts Avg</h3>
+      <div class="chart" id="chart-abs" style="height:230px"></div>
+    </div>
+    <div class="chart-box">
+      <h3>Attrition % — Operations</h3>
+      <div class="chart" id="chart-attr" style="height:230px"></div>
+    </div>
+  </div>
+
+  <!-- ══ DETAIL TABLE ══ -->
+  <div class="section-title">Monthly Summary — Last 12 Months (Jan–Dec 2025)</div>
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Department</th>
+          <th>Headcount</th>
+          <th>Avg Wk Hrs</th>
+          <th>OT Hrs/Emp</th>
+          <th>Absenteeism%</th>
+          <th>Attrition%</th>
+          <th>Engagement</th>
+          <th>Pressure Index</th>
+          <th>Level</th>
+        </tr>
+      </thead>
+      <tbody id="detail-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- ══ DEPT SCORECARD ══ -->
+  <div class="section-title">Department Scorecard — 2025 Averages</div>
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Avg Pressure Index</th>
+          <th>Trend</th>
+          <th>Avg Weekly Hrs</th>
+          <th>Avg Engagement</th>
+          <th>Avg Attrition%</th>
+          <th>Risk Rating</th>
+        </tr>
+      </thead>
+      <tbody id="scorecard-tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>Made with IBM Bob</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+const raw = [
+  ["2024-01","IT Support",60,43.1,2.8,15.1,2.6,1.2,79.6,35.9,"Medium"],
+  ["2024-01","Sales",44,42.8,2.3,16.9,2.5,1.0,76.8,36.4,"Medium"],
+  ["2024-01","Operations",80,45.1,4.5,20.2,2.8,1.1,79.2,44.6,"Medium"],
+  ["2024-01","HR",20,39.7,0.0,12.6,2.0,0.8,76.4,24.4,"Low"],
+  ["2024-01","Finance",30,42.2,2.5,15.3,2.4,1.3,77.5,34.1,"Low"],
+  ["2024-02","IT Support",60,44.9,5.1,17.8,2.5,1.2,75.6,43.0,"Medium"],
+  ["2024-02","Sales",44,42.8,2.3,17.1,2.3,1.1,77.8,36.1,"Medium"],
+  ["2024-02","Operations",79,45.0,4.4,19.1,2.9,1.3,77.7,44.6,"Medium"],
+  ["2024-02","HR",19,40.6,0.5,10.4,2.5,1.0,77.8,26.3,"Low"],
+  ["2024-02","Finance",30,42.9,3.2,13.5,2.1,1.0,76.5,33.6,"Low"],
+  ["2024-03","IT Support",59,47.9,10.3,18.3,2.7,1.1,75.4,51.1,"High"],
+  ["2024-03","Sales",44,45.5,6.1,21.4,2.6,1.3,75.2,47.4,"Medium"],
+  ["2024-03","Operations",79,47.7,10.4,23.4,2.6,1.1,71.9,54.6,"High"],
+  ["2024-03","HR",20,43.2,4.3,10.9,2.3,1.1,74.3,33.8,"Low"],
+  ["2024-03","Finance",30,45.6,5.7,17.8,2.7,1.1,72.9,45.6,"Medium"],
+  ["2024-04","IT Support",60,43.9,3.8,16.5,2.8,1.3,75.2,40.5,"Medium"],
+  ["2024-04","Sales",44,43.1,3.6,20.1,2.5,1.3,76.3,40.0,"Medium"],
+  ["2024-04","Operations",78,46.4,6.5,21.7,2.7,1.1,75.0,49.7,"Medium"],
+  ["2024-04","HR",19,41.3,1.5,12.4,2.1,0.8,78.3,28.0,"Low"],
+  ["2024-04","Finance",30,41.8,1.8,13.1,2.6,1.2,74.8,32.5,"Low"],
+  ["2024-05","IT Support",59,45.0,4.5,18.4,2.5,1.1,75.6,43.4,"Medium"],
+  ["2024-05","Sales",45,43.4,3.1,20.8,2.7,1.3,75.3,41.9,"Medium"],
+  ["2024-05","Operations",77,45.6,5.2,21.2,2.5,1.2,73.2,47.6,"Medium"],
+  ["2024-05","HR",20,40.0,0.0,12.5,1.9,0.9,77.0,25.0,"Low"],
+  ["2024-05","Finance",29,42.1,2.5,15.2,2.4,1.2,77.0,33.7,"Low"],
+  ["2024-06","IT Support",58,45.3,5.6,17.6,2.6,1.3,74.5,44.5,"Medium"],
+  ["2024-06","Sales",45,44.3,4.5,19.4,2.9,1.2,72.3,44.2,"Medium"],
+  ["2024-06","Operations",79,47.2,7.0,21.2,3.1,1.4,74.6,52.9,"High"],
+  ["2024-06","HR",20,40.6,1.1,13.1,2.6,1.2,76.3,29.1,"Low"],
+  ["2024-06","Finance",29,43.8,3.8,15.4,2.2,1.1,76.1,37.7,"Medium"],
+  ["2024-07","IT Support",58,46.0,5.9,16.9,2.9,1.4,74.4,46.7,"Medium"],
+  ["2024-07","Sales",44,43.8,3.5,21.2,2.7,1.3,74.8,43.3,"Medium"],
+  ["2024-07","Operations",77,46.9,6.9,22.8,2.6,1.6,71.7,53.3,"High"],
+  ["2024-07","HR",19,41.0,1.1,10.2,2.0,1.1,74.5,27.2,"Low"],
+  ["2024-07","Finance",29,43.4,3.3,15.6,2.5,1.3,73.5,38.5,"Medium"],
+  ["2024-08","IT Support",59,45.1,4.9,18.1,2.5,1.2,74.6,43.9,"Medium"],
+  ["2024-08","Sales",43,44.7,5.6,21.5,2.5,1.2,72.2,45.8,"Medium"],
+  ["2024-08","Operations",80,47.8,9.0,21.1,2.6,1.6,73.4,54.0,"High"],
+  ["2024-08","HR",19,42.0,2.1,9.4,2.4,0.9,75.7,29.3,"Low"],
+  ["2024-08","Finance",30,42.7,2.3,13.8,2.5,1.1,74.5,34.9,"Low"],
+  ["2024-09","IT Support",59,46.2,6.9,17.5,2.7,1.5,73.3,47.6,"Medium"],
+  ["2024-09","Sales",43,45.8,5.7,18.7,3.0,1.4,70.4,48.6,"Medium"],
+  ["2024-09","Operations",79,48.4,8.6,21.0,2.7,1.6,72.5,55.9,"High"],
+  ["2024-09","HR",19,42.6,3.1,10.6,2.1,0.9,75.2,31.1,"Low"],
+  ["2024-09","Finance",29,45.2,6.4,15.1,2.4,1.0,73.6,41.8,"Medium"],
+  ["2024-10","IT Support",60,45.9,6.2,16.4,2.9,1.5,74.2,46.3,"Medium"],
+  ["2024-10","Sales",44,46.0,4.9,20.9,2.7,1.6,72.9,49.7,"Medium"],
+  ["2024-10","Operations",80,48.2,7.4,23.3,2.6,1.6,72.5,56.7,"High"],
+  ["2024-10","HR",19,41.9,1.9,10.7,2.5,0.9,72.3,31.0,"Low"],
+  ["2024-10","Finance",28,43.4,3.9,17.5,2.4,1.3,72.6,39.8,"Medium"],
+  ["2024-11","IT Support",60,46.4,7.5,16.4,3.0,1.2,73.6,47.4,"Medium"],
+  ["2024-11","Sales",43,44.7,4.6,21.1,2.7,1.5,71.0,46.9,"Medium"],
+  ["2024-11","Operations",77,48.0,7.2,23.2,2.6,1.7,70.5,56.8,"High"],
+  ["2024-11","HR",19,41.9,2.0,11.0,2.0,1.1,73.1,30.3,"Low"],
+  ["2024-11","Finance",28,44.7,5.1,15.0,2.4,1.2,72.0,41.3,"Medium"],
+  ["2024-12","IT Support",58,48.0,8.7,22.1,3.0,1.5,69.1,56.9,"High"],
+  ["2024-12","Sales",43,48.0,7.4,22.0,3.0,1.5,68.5,57.0,"High"],
+  ["2024-12","Operations",78,50.3,10.1,25.3,3.4,1.7,65.8,66.9,"High"],
+  ["2024-12","HR",18,43.5,4.6,12.4,2.6,1.1,71.7,36.9,"Medium"],
+  ["2024-12","Finance",28,45.6,5.5,16.8,2.7,1.4,67.7,46.9,"Medium"],
+  ["2025-01","IT Support",58,47.0,6.1,19.1,2.7,1.3,71.1,50.8,"High"],
+  ["2025-01","Sales",42,46.5,7.2,19.0,2.8,1.3,71.4,49.7,"Medium"],
+  ["2025-01","Operations",78,47.5,6.7,24.3,3.0,1.7,69.4,57.4,"High"],
+  ["2025-01","HR",19,41.9,2.2,13.3,2.4,1.1,73.0,32.7,"Low"],
+  ["2025-01","Finance",29,44.4,5.1,17.0,2.6,1.2,70.3,42.7,"Medium"],
+  ["2025-02","IT Support",58,47.5,7.6,19.0,2.6,1.2,69.0,52.1,"High"],
+  ["2025-02","Sales",42,45.9,6.0,19.4,2.7,1.6,69.7,49.2,"Medium"],
+  ["2025-02","Operations",76,48.5,8.6,22.9,2.8,1.6,69.6,58.3,"High"],
+  ["2025-02","HR",19,42.2,2.5,12.9,2.3,0.9,71.9,32.9,"Low"],
+  ["2025-02","Finance",29,45.3,6.3,15.9,2.8,1.3,71.1,44.7,"Medium"],
+  ["2025-03","IT Support",57,49.4,10.4,19.6,2.9,1.5,65.8,59.3,"High"],
+  ["2025-03","Sales",42,49.1,8.9,24.7,2.8,1.5,65.5,61.8,"High"],
+  ["2025-03","Operations",75,52.1,11.5,26.8,3.0,1.6,63.1,72.0,"High"],
+  ["2025-03","HR",18,44.9,5.9,14.7,2.7,1.0,67.4,43.0,"Medium"],
+  ["2025-03","Finance",27,47.4,10.1,18.2,2.9,1.4,67.8,52.7,"High"],
+  ["2025-04","IT Support",58,48.3,7.3,16.9,2.6,1.3,69.2,52.9,"High"],
+  ["2025-04","Sales",43,46.1,6.6,22.3,2.8,1.6,68.5,52.2,"High"],
+  ["2025-04","Operations",76,49.9,11.7,22.2,2.8,1.6,67.2,62.0,"High"],
+  ["2025-04","HR",19,41.9,2.1,10.3,2.5,1.1,70.1,31.6,"Low"],
+  ["2025-04","Finance",28,45.6,5.8,15.0,3.0,1.4,69.0,46.0,"Medium"],
+  ["2025-05","IT Support",57,47.4,7.4,18.4,3.1,1.6,66.3,54.0,"High"],
+  ["2025-05","Sales",43,47.2,8.1,22.3,2.9,1.7,68.7,55.3,"High"],
+  ["2025-05","Operations",76,50.1,10.3,23.9,3.1,1.8,64.8,65.2,"High"],
+  ["2025-05","HR",19,42.9,2.4,13.6,2.2,1.1,71.7,35.3,"Medium"],
+  ["2025-05","Finance",28,44.2,4.8,15.3,2.5,1.4,68.4,41.8,"Medium"],
+  ["2025-06","IT Support",59,49.2,8.8,18.2,3.2,1.3,67.2,57.8,"High"],
+  ["2025-06","Sales",42,48.6,9.7,23.3,3.1,1.7,63.5,61.2,"High"],
+  ["2025-06","Operations",76,51.2,10.7,25.8,3.2,1.7,63.6,69.6,"High"],
+  ["2025-06","HR",19,42.9,3.5,11.8,2.3,1.0,68.6,34.9,"Low"],
+  ["2025-06","Finance",27,46.3,7.4,16.3,2.6,1.3,68.4,47.7,"Medium"],
+  ["2025-07","IT Support",59,48.1,7.4,17.8,2.7,1.4,65.4,54.4,"High"],
+  ["2025-07","Sales",41,47.5,6.8,23.8,3.1,1.7,63.9,58.7,"High"],
+  ["2025-07","Operations",78,50.0,11.5,24.8,3.2,1.7,62.9,66.1,"High"],
+  ["2025-07","HR",18,43.4,3.4,13.5,2.4,0.9,71.0,36.7,"Medium"],
+  ["2025-07","Finance",27,44.8,4.9,16.1,3.0,1.2,69.0,44.3,"Medium"],
+  ["2025-08","IT Support",57,48.9,7.9,19.6,2.9,1.5,67.5,57.7,"High"],
+  ["2025-08","Sales",43,47.3,7.7,22.5,3.2,1.8,63.5,57.8,"High"],
+  ["2025-08","Operations",75,50.6,9.1,23.5,3.0,1.6,63.2,66.0,"High"],
+  ["2025-08","HR",18,42.2,2.0,13.1,2.6,1.1,70.8,34.3,"Low"],
+  ["2025-08","Finance",28,46.2,6.5,17.7,3.0,1.4,67.5,49.7,"Medium"],
+  ["2025-09","IT Support",57,50.3,12.0,19.0,2.8,1.4,65.4,60.9,"High"],
+  ["2025-09","Sales",42,48.4,7.5,24.2,3.3,1.8,63.0,62.1,"High"],
+  ["2025-09","Operations",76,50.8,9.2,26.0,3.2,1.7,60.0,69.6,"High"],
+  ["2025-09","HR",19,44.3,4.8,14.8,2.8,1.2,67.7,42.1,"Medium"],
+  ["2025-09","Finance",27,47.3,7.6,18.6,3.1,1.3,66.1,53.4,"High"],
+  ["2025-10","IT Support",57,48.7,7.3,19.3,2.9,1.6,66.2,57.5,"High"],
+  ["2025-10","Sales",41,48.5,7.8,24.3,3.3,1.7,63.1,62.1,"High"],
+  ["2025-10","Operations",75,50.5,12.5,24.9,3.3,2.0,62.5,68.3,"High"],
+  ["2025-10","HR",18,42.7,2.4,11.9,2.6,1.2,70.2,35.1,"Medium"],
+  ["2025-10","Finance",27,46.1,7.1,17.1,2.9,1.3,68.1,48.4,"Medium"],
+  ["2025-11","IT Support",57,48.4,7.3,20.3,3.0,1.4,66.1,57.2,"High"],
+  ["2025-11","Sales",42,48.3,7.0,24.1,3.2,1.8,62.6,61.6,"High"],
+  ["2025-11","Operations",75,51.8,14.1,24.5,3.4,1.8,62.7,71.0,"High"],
+  ["2025-11","HR",18,43.8,4.4,11.6,2.7,1.1,70.5,37.6,"Medium"],
+  ["2025-11","Finance",27,46.9,6.3,16.6,2.9,1.6,65.6,51.3,"High"],
+  ["2025-12","IT Support",56,51.5,11.7,22.9,3.2,1.6,60.4,69.0,"High"],
+  ["2025-12","Sales",41,51.2,12.5,24.7,3.5,1.5,60.5,69.8,"High"],
+  ["2025-12","Operations",77,54.4,14.7,29.6,3.7,2.1,57.9,83.4,"High"],
+  ["2025-12","HR",17,45.2,6.3,15.6,2.9,1.1,66.0,45.3,"Medium"],
+  ["2025-12","Finance",27,49.0,9.6,20.3,2.8,1.4,64.6,58.7,"High"]
+];
+
+const MONTHS_2024 = ["2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12"];
+const MONTHS_2025 = ["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12"];
+const ALL_MONTHS  = [...MONTHS_2024, ...MONTHS_2025];
+const DEPTS       = ["IT Support","Sales","Operations","HR","Finance"];
+const COLORS      = { "IT Support":"#3b82d4","Sales":"#e36209","Operations":"#d73a49","HR":"#22863a","Finance":"#7c5cd8" };
+
+function byDeptMonth(dept, month) {
+  return raw.find(r => r[0] === month && r[1] === dept);
+}
+
+// ═══════════════════════════════════════════════════
+// CHART 1: Pressure Index Trend
+// ═══════════════════════════════════════════════════
+(function() {
+  const chart = echarts.init(document.getElementById('chart-trend'));
+  const series = DEPTS.map(d => ({
+    name: d,
+    type: 'line',
+    smooth: true,
+    lineStyle: { width: 2.5 },
+    itemStyle: { color: COLORS[d] },
+    data: ALL_MONTHS.map(m => { const r = byDeptMonth(d,m); return r ? r[9] : null; })
+  }));
+  chart.setOption({
+    tooltip: { trigger:'axis', formatter: params => {
+      let s = `<b>${params[0].axisValue}</b><br>`;
+      params.forEach(p => { s += `${p.marker}${p.seriesName}: <b>${p.value}</b><br>`; });
+      return s;
+    }},
+    legend: { data: DEPTS, bottom: 0, textStyle: { fontSize: 12 } },
+    grid: { top:20, bottom:50, left:50, right:20 },
+    xAxis: { type:'category', data: ALL_MONTHS, axisLabel: { rotate: 45, fontSize: 10 } },
+    yAxis: { type:'value', min:20, name:'Pressure Index', nameTextStyle:{fontSize:11} },
+    series
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 2: Pressure Level Pie
+// ═══════════════════════════════════════════════════
+(function() {
+  let high=0, medium=0, low=0;
+  raw.forEach(r => { if(r[10]==='High') high++; else if(r[10]==='Medium') medium++; else low++; });
+  const chart = echarts.init(document.getElementById('chart-pie'));
+  chart.setOption({
+    tooltip: { trigger:'item', formatter: '{b}: {c} ({d}%)' },
+    legend: { bottom:0, textStyle:{fontSize:12} },
+    series: [{
+      type:'pie', radius:['38%','68%'], center:['50%','46%'],
+      label: { fontSize: 12 },
+      data: [
+        { value: high,   name:'High',   itemStyle:{color:'#d73a49'} },
+        { value: medium, name:'Medium', itemStyle:{color:'#e36209'} },
+        { value: low,    name:'Low',    itemStyle:{color:'#22863a'} }
+      ]
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 3: Avg Pressure by Department
+// ═══════════════════════════════════════════════════
+(function() {
+  const avgs = DEPTS.map(d => {
+    const vals = raw.filter(r=>r[1]===d).map(r=>r[9]);
+    return +(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+  });
+  const chart = echarts.init(document.getElementById('chart-dept-avg'));
+  chart.setOption({
+    tooltip: { trigger:'axis' },
+    grid: { top:20, bottom:60, left:60, right:20 },
+    xAxis: { type:'category', data: DEPTS, axisLabel:{fontSize:11} },
+    yAxis: { type:'value', min:20, name:'Avg Pressure Index', nameTextStyle:{fontSize:11} },
+    series: [{
+      type:'bar', barWidth:'55%',
+      data: DEPTS.map((d,i) => ({ value: avgs[i], itemStyle:{color: COLORS[d]} })),
+      label: { show:true, position:'top', fontSize:12, fontWeight:'bold' }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 4: Avg Weekly Hours (Operations vs IT)
+// ═══════════════════════════════════════════════════
+(function() {
+  const chart = echarts.init(document.getElementById('chart-hours'));
+  chart.setOption({
+    tooltip: { trigger:'axis' },
+    legend: { data:['Operations','IT Support'], bottom:0, textStyle:{fontSize:11} },
+    grid: { top:20, bottom:50, left:50, right:20 },
+    xAxis: { type:'category', data: ALL_MONTHS, axisLabel:{rotate:45,fontSize:9} },
+    yAxis: { type:'value', min:38, name:'Hrs/Week', nameTextStyle:{fontSize:11} },
+    series: [
+      { name:'Operations', type:'line', smooth:true, lineStyle:{color:'#d73a49',width:2.5}, itemStyle:{color:'#d73a49'}, data: ALL_MONTHS.map(m=>{ const r=byDeptMonth('Operations',m); return r?r[3]:null; }) },
+      { name:'IT Support',  type:'line', smooth:true, lineStyle:{color:'#3b82d4',width:2.5}, itemStyle:{color:'#3b82d4'}, data: ALL_MONTHS.map(m=>{ const r=byDeptMonth('IT Support',m); return r?r[3]:null; }) }
+    ]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 5: Engagement Score (all depts)
+// ═══════════════════════════════════════════════════
+(function() {
+  const chart = echarts.init(document.getElementById('chart-engagement'));
+  const series = DEPTS.map(d => ({
+    name: d, type:'line', smooth:true,
+    lineStyle:{color:COLORS[d],width:2},
+    itemStyle:{color:COLORS[d]},
+    data: ALL_MONTHS.map(m=>{ const r=byDeptMonth(d,m); return r?r[8]:null; })
+  }));
+  chart.setOption({
+    tooltip: { trigger:'axis' },
+    legend: { data:DEPTS, bottom:0, textStyle:{fontSize:11} },
+    grid: { top:20, bottom:50, left:50, right:20 },
+    xAxis: { type:'category', data:ALL_MONTHS, axisLabel:{rotate:45,fontSize:9} },
+    yAxis: { type:'value', min:55, name:'Engagement (0-100)', nameTextStyle:{fontSize:11} },
+    series
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 6: OT Hours - Operations
+// ═══════════════════════════════════════════════════
+(function() {
+  const chart = echarts.init(document.getElementById('chart-ot'));
+  chart.setOption({
+    tooltip:{trigger:'axis'},
+    grid:{top:20,bottom:60,left:40,right:10},
+    xAxis:{type:'category',data:ALL_MONTHS,axisLabel:{rotate:45,fontSize:9}},
+    yAxis:{type:'value',name:'OT Hrs',nameTextStyle:{fontSize:10}},
+    series:[{ type:'bar', barWidth:'60%', itemStyle:{color:'#d73a49'},
+      data: ALL_MONTHS.map(m=>{ const r=byDeptMonth('Operations',m); return r?r[4]:null; }) }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 7: Absenteeism Avg
+// ═══════════════════════════════════════════════════
+(function() {
+  const chart = echarts.init(document.getElementById('chart-abs'));
+  const avgAbs = ALL_MONTHS.map(m => {
+    const rows = raw.filter(r=>r[0]===m);
+    return +(rows.reduce((a,r)=>a+r[6],0)/rows.length).toFixed(2);
+  });
+  chart.setOption({
+    tooltip:{trigger:'axis'},
+    grid:{top:20,bottom:60,left:40,right:10},
+    xAxis:{type:'category',data:ALL_MONTHS,axisLabel:{rotate:45,fontSize:9}},
+    yAxis:{type:'value',name:'Abs%',nameTextStyle:{fontSize:10}},
+    series:[{ type:'line', smooth:true, lineStyle:{color:'#e36209',width:2.5}, itemStyle:{color:'#e36209'},
+      areaStyle:{color:'rgba(227,98,9,0.1)'}, data: avgAbs }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// CHART 8: Attrition - Operations
+// ═══════════════════════════════════════════════════
+(function() {
+  const chart = echarts.init(document.getElementById('chart-attr'));
+  chart.setOption({
+    tooltip:{trigger:'axis'},
+    grid:{top:20,bottom:60,left:40,right:10},
+    xAxis:{type:'category',data:ALL_MONTHS,axisLabel:{rotate:45,fontSize:9}},
+    yAxis:{type:'value',name:'Attrition%',nameTextStyle:{fontSize:10}},
+    series:[{ type:'line', smooth:true, lineStyle:{color:'#7c5cd8',width:2.5}, itemStyle:{color:'#7c5cd8'},
+      areaStyle:{color:'rgba(124,92,216,0.1)'},
+      data: ALL_MONTHS.map(m=>{ const r=byDeptMonth('Operations',m); return r?r[7]:null; }) }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+})();
+
+// ═══════════════════════════════════════════════════
+// TABLE: 2025 Detail
+// ═══════════════════════════════════════════════════
+(function() {
+  const tbody = document.getElementById('detail-tbody');
+  const rows2025 = raw.filter(r => r[0].startsWith('2025'));
+  rows2025.forEach(r => {
+    const badgeClass = r[10]==='High'?'badge-high':r[10]==='Medium'?'badge-medium':'badge-low';
+    tbody.innerHTML += `<tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}</td>
+      <td>${r[2]}</td>
+      <td>${r[3].toFixed(1)}</td>
+      <td>${r[4].toFixed(1)}</td>
+      <td>${r[6].toFixed(1)}%</td>
+      <td>${r[7].toFixed(1)}%</td>
+      <td>${r[8].toFixed(1)}</td>
+      <td><b>${r[9].toFixed(1)}</b></td>
+      <td><span class="badge ${badgeClass}">${r[10]}</span></td>
+    </tr>`;
+  });
+})();
+
+// ═══════════════════════════════════════════════════
+// TABLE: Dept Scorecard 2025
+// ═══════════════════════════════════════════════════
+(function() {
+  const tbody = document.getElementById('scorecard-tbody');
+  const rows2025 = raw.filter(r => r[0].startsWith('2025'));
+
+  DEPTS.forEach(dept => {
+    const dRows = rows2025.filter(r=>r[1]===dept);
+    const avg = k => +(dRows.reduce((a,r)=>a+r[k],0)/dRows.length).toFixed(1);
+
+    const pi   = avg(9);
+    const hrs  = avg(3);
+    const eng  = avg(8);
+    const att  = avg(7);
+
+    // Trend: compare first 6 vs last 6 months of 2025
+    const first6 = dRows.slice(0,6).reduce((a,r)=>a+r[9],0)/6;
+    const last6  = dRows.slice(6).reduce((a,r)=>a+r[9],0)/6;
+    const trendPct = (((last6-first6)/first6)*100).toFixed(1);
+    const trendColor = trendPct > 0 ? '#d73a49' : '#22863a';
+    const trendArrow = trendPct > 0 ? '▲' : '▼';
+
+    const risk = pi >= 60 ? 'CRITICAL' : pi >= 50 ? 'HIGH' : pi >= 35 ? 'MEDIUM' : 'LOW';
+    const riskClass = pi >= 60 ? 'badge-high' : pi >= 50 ? 'badge-high' : pi >= 35 ? 'badge-medium' : 'badge-low';
+
+    tbody.innerHTML += `<tr>
+      <td><b>${dept}</b></td>
+      <td>${pi}</td>
+      <td style="color:${trendColor};font-weight:700">${trendArrow} ${Math.abs(trendPct)}%</td>
+      <td>${hrs}</td>
+      <td>${eng}</td>
+      <td>${att}%</td>
+      <td><span class="badge ${riskClass}">${risk}</span></td>
+    </tr>`;
+  });
+})();
+</script>
+</body>
+</html>
